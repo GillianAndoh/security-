@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Security</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="phone-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>SMART</h1>
+            <p>HOME SECURITY</p>
+        </div>
+
+        <!-- Security Control Card -->
+        <div class="device-card">
+            <div class="device-title">Security System</div>
+
+            <!-- Arm/Disarm Button -->
+            <button class="power-button" id="systemButton" onclick="toggleSystem()">
+                <div class="power-icon" id="systemIcon">⏻</div>
+            </button>
+            <div class="power-label" id="systemLabel">Disarmed</div>
+
+            <!-- Stop Alarm Button -->
+            <button class="alarm-btn" onclick="silenceAlarm()">Stop Alarm</button>
+        </div>
+
+        <!-- Login Card -->
+        <div class="device-card">
+            <div class="device-title">User Login</div>
+            <input type="email" class="input-field" placeholder="Enter email" id="emailInput">
+            <input type="password" class="input-field" placeholder="Enter password" id="passwordInput">
+            <button class="login-btn" onclick="handleLogin()">Log In</button>
+        </div>
+
+        <!-- House Card -->
+        <div class="device-card">
+            <div class="device-title">My House</div>
+
+            <div class="house-stats">
+                <div class="stat-item">
+                    Avg Temp: <span class="stat-value">22°C</span>
+                </div>
+                <div class="stat-item">
+                    Outside: <span class="stat-value">30°C</span>
+                </div>
+                <div class="stat-item">
+                    Humidity: <span class="stat-value">60%</span>
+                </div>
+                <div class="stat-item">
+                    Devices On: <span class="stat-value">3</span>
+                </div>
+            </div>
+
+            <div class="rooms-grid">
+                <button class="room-btn" onclick="selectRoom('Master Bedroom')">Master Bedroom</button>
+                <button class="room-btn" onclick="selectRoom('Bedroom')">Bedroom</button>
+                <button class="room-btn" onclick="selectRoom('Kids Room')">Kids Room</button>
+                <button class="room-btn" onclick="selectRoom('Living Room')">Living Room</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function toggleSystem() {
+            const response = await fetch("/toggle_system", { method: "POST" });
+            const data = await response.json();
+
+            const systemLabel = document.getElementById("systemLabel");
+            const systemButton = document.getElementById("systemButton");
+
+            if (data.system_armed) {
+                systemLabel.textContent = "Armed";
+                systemButton.style.background = "#FF0000";
+                console.log("System Armed");
+            } else {
+                systemLabel.textContent = "Disarmed";
+                systemButton.style.background = "#FF8C00";
+                console.log("System Disarmed");
+            }
+        }
+
+        async function silenceAlarm() {
+            const response = await fetch("/silence_alarm", { method: "POST" });
+            const data = await response.json();
+
+            if (!data.alarm_active) {
+                alert("🚨 Alarm stopped");
+                console.log("Alarm silenced");
+            }
+        }
+
+        function handleLogin() {
+            const email = document.getElementById("emailInput").value;
+            const password = document.getElementById("passwordInput").value;
+
+            console.log("Login attempt:", email);
+            alert("Login clicked! (Backend not connected yet)");
+        }
+
+        function selectRoom(roomName) {
+            console.log("Room selected:", roomName);
+            alert(roomName + " selected!");
+        }
+    </script>
+</body>
+</html>
